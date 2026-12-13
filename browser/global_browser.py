@@ -19,41 +19,41 @@ def is_bedrock_env() -> bool:
 
 def find_chromium_executable() -> str:
     """
-    自动检测 Chromium 可执行文件路径。
-    优先级：
-    1. 环境变量 CHROMIUM_PATH
-    2. Playwright 安装的 Chromium
-    3. 系统安装的 Chromium/Chrome
+    Automatically detect the Chromium executable path.
+    Priority:
+    1. CHROMIUM_PATH environment variable
+    2. Playwright managed Chromium installation
+    3. System installed Chromium/Chrome
     """
-    # 1. 检查环境变量
+    # 1. Check the environment variable
     chromium_path = os.environ.get("CHROMIUM_PATH")
     if chromium_path and os.path.isfile(chromium_path):
-        logger.info(f"[GlobalBrowser] 使用环境变量指定的 Chromium: {chromium_path}")
+        logger.info(f"[GlobalBrowser] Using Chromium from environment variable: {chromium_path}")
         return chromium_path
 
-    # 2. 搜索 Playwright 安装的 Chromium
-    # Playwright 默认安装路径
+    # 2. Search for the Playwright managed Chromium installation
+    # Default Playwright install locations
     playwright_paths = [
-        os.path.expanduser("~/.cache/ms-playwright"),  # Linux 用户目录
-        "/root/.cache/ms-playwright",  # Linux root 用户
-        "/home/minimax/.cache/ms-playwright",  # minimax 用户
-        os.environ.get("PLAYWRIGHT_BROWSERS_PATH", ""),  # 自定义路径
+        os.path.expanduser("~/.cache/ms-playwright"),  # Linux user home directory
+        "/root/.cache/ms-playwright",  # Linux root user directory
+        "/home/user/.cache/ms-playwright",  # Standard user home directory
+        os.environ.get("PLAYWRIGHT_BROWSERS_PATH", ""),  # Custom configured path
     ]
 
     for base_path in playwright_paths:
         if not base_path or not os.path.isdir(base_path):
             continue
-        # Playwright Chromium 路径模式: chromium-*/chrome-linux/chrome
+        # Playwright Chromium path pattern: chromium-*/chrome-linux/chrome
         pattern = os.path.join(base_path, "chromium-*", "chrome-linux", "chrome")
         matches = glob.glob(pattern)
         if matches:
-            # 选择最新版本（按字母排序取最后一个）
+            # Select the newest version (sort alphabetically and take the last)
             chromium_path = sorted(matches)[-1]
             if os.path.isfile(chromium_path):
-                logger.info(f"[GlobalBrowser] 找到 Playwright 安装的 Chromium: {chromium_path}")
+                logger.info(f"[GlobalBrowser] Found Playwright managed Chromium: {chromium_path}")
                 return chromium_path
 
-    # 3. 系统安装的浏览器
+    # 3. System installed browsers
     system_browsers = [
         "/usr/bin/chromium",
         "/usr/bin/chromium-browser",
@@ -65,13 +65,14 @@ def find_chromium_executable() -> str:
 
     for browser_path in system_browsers:
         if os.path.isfile(browser_path):
-            logger.info(f"[GlobalBrowser] 找到系统浏览器: {browser_path}")
+            logger.info(f"[GlobalBrowser] Found system browser: {browser_path}")
             return browser_path
 
-    # 找不到浏览器
+    # No browser found
     raise FileNotFoundError(
-        "未找到 Chromium 浏览器。请确保已安装 Playwright Chromium (npx playwright install chromium) "
-        "或设置 CHROMIUM_PATH 环境变量指向 Chromium 可执行文件。"
+        "Chromium browser not found. Make sure the Playwright Chromium build is installed "
+        "(npx playwright install chromium) or set the CHROMIUM_PATH environment variable "
+        "to point at the Chromium executable."
     )
 
 
@@ -94,19 +95,20 @@ async def launch_chrome_debug(use_chrome_channel: bool = False, headless: bool =
         workspace = "/workspace" if is_bedrock_env() else "./workspace"
         user_data_dir = os.path.join(workspace, "browser", "user_data")
 
-        # 删除浏览器单例锁文件（如果存在），避免从NAS恢复的旧锁文件导致冲突
-        # 使用 lexists 而不是 exists，因为这些文件可能是指向不存在目标的符号链接
+        # Remove browser singleton lock files (if present) to avoid conflicts with
+        # stale lock files restored from the NAS mount.
+        # Use lexists instead of exists because these entries can be dangling symlinks.
         singleton_files = ["SingletonLock", "SingletonSocket", "SingletonCookie"]
         for filename in singleton_files:
             file_path = os.path.join(user_data_dir, filename)
             try:
                 if os.path.lexists(file_path):
                     os.remove(file_path)
-                    logger.info(f"已删除浏览器单例文件: {file_path}")
+                    logger.info(f"Removed browser singleton file: {file_path}")
             except Exception as e:
-                logger.warning(f"删除浏览器单例文件失败 {file_path}: {str(e)}")
+                logger.warning(f"Failed to remove browser singleton file {file_path}: {str(e)}")
 
-        # 检查是否已有 Chrome 实例在 9222 端口运行
+        # Check whether a Chrome instance is already running on port 9222
         logger.info("[GlobalBrowser] Checking if Chrome is already running on port 9222...")
         try:
             async with aiohttp.ClientSession() as session:
@@ -117,7 +119,7 @@ async def launch_chrome_debug(use_chrome_channel: bool = False, headless: bool =
                         context = browser.contexts[0] if browser.contexts else await browser.new_context()
                         metrics_counter_inc("agent_browser_launch", {"status": "success"})
 
-                        # 监听新页面事件
+                        # Listen for new page events
                         context.on("page", handle_new_page)
                         for page in context.pages:
                             await handle_new_page(page)
@@ -128,7 +130,7 @@ async def launch_chrome_debug(use_chrome_channel: bool = False, headless: bool =
         except (aiohttp.ClientError, asyncio.TimeoutError):
             logger.info("[GlobalBrowser] No existing Chrome instance found, starting a new one...")
 
-        # 准备 Chrome 启动参数
+        # Prepare the Chrome launch arguments
         chrome_args = [
             "--no-sandbox",
             "--disable-blink-features=AutomationControlled",
@@ -148,10 +150,10 @@ async def launch_chrome_debug(use_chrome_channel: bool = False, headless: bool =
             f"--disable-extensions-except={extension_path}",
             f"--load-extension={extension_path}",
             "--remote-debugging-port=9222",
-            "--remote-debugging-address=127.0.0.1",  # 仅允许本地访问，防止外部连接
+            "--remote-debugging-address=127.0.0.1",  # Local access only, blocks external connections
         ]
 
-        # 使用 subprocess.Popen 启动 Chrome
+        # Launch Chrome with subprocess.Popen
         chromium_path = find_chromium_executable()
         logger.info(f"[GlobalBrowser] Starting Chrome ({chromium_path}) with remote debugging on port 9222...")
         subprocess.Popen(
@@ -161,7 +163,7 @@ async def launch_chrome_debug(use_chrome_channel: bool = False, headless: bool =
             cwd=workspace,
         )
 
-        # 等待 Chrome 启动并暴露 CDP 端口
+        # Wait for Chrome to start and expose the CDP port
         logger.info("[GlobalBrowser] Waiting for Chrome to be ready...")
         max_wait_time = 30
         poll_interval = 1
@@ -185,7 +187,7 @@ async def launch_chrome_debug(use_chrome_channel: bool = False, headless: bool =
         if not chrome_ready:
             logger.warning(f"[GlobalBrowser] Chrome may not be ready after {max_wait_time} seconds, proceeding anyway...")
 
-        # 连接到 Chrome
+        # Connect to Chrome
         logger.info("[GlobalBrowser] Connecting to Chrome via CDP...")
         browser = await playwright.chromium.connect_over_cdp(
             "http://localhost:9222",
@@ -193,7 +195,7 @@ async def launch_chrome_debug(use_chrome_channel: bool = False, headless: bool =
         )
         logger.info("[GlobalBrowser] Successfully connected to Chrome ✓")
 
-        # 创建或获取 browser context
+        # Create or reuse a browser context
         if browser.contexts:
             context = browser.contexts[0]
         else:
@@ -204,10 +206,10 @@ async def launch_chrome_debug(use_chrome_channel: bool = False, headless: bool =
 
         metrics_counter_inc("agent_browser_launch", {"status": "success"})
 
-        # 监听新页面事件
+        # Listen for new page events
         context.on("page", handle_new_page)
 
-        # 处理已经打开的页面
+        # Handle already open pages
         for page in context.pages:
             await handle_new_page(page)
 

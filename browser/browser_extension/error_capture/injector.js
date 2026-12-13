@@ -1,17 +1,17 @@
-// 这个脚本运行在ISOLATED world中，可以访问chrome.runtime API
-// 它的作用是接收来自background script的消息，并转发到MAIN world
+// This script runs in the ISOLATED world and can access the chrome.runtime API
+// It receives messages from the background script and forwards them to the MAIN world
 
-// 监听来自background script的消息
+// Listen for messages coming from the background script
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-  // 处理所有网络相关的消息（成功和错误）
+  // Handle every network related message (success and error)
   if ((message.action === 'logNetworkError' || message.action === 'logNetworkSuccess') && message.data) {
-    // 使用postMessage将数据传递到MAIN world
+    // Forward the payload to the MAIN world using postMessage
     window.postMessage({
-      type: message.action === 'logNetworkSuccess' ? 'MATRIX_API_SUCCESS_LOG' : 'MATRIX_ERROR_LOG',
+      type: message.action === 'logNetworkSuccess' ? 'ERROR_CAPTURE_API_SUCCESS_LOG' : 'ERROR_CAPTURE_ERROR_LOG',
       data: message.data
     }, '*');
   }
-  // 发送响应，表示消息已处理
+  // Acknowledge that the message has been handled
   sendResponse({ received: true });
   return true;
 });

@@ -1,20 +1,20 @@
-// 幂等的错误捕获实现
+// Idempotent error capture implementation
 (function () {
-  // 如果已经初始化过，直接返回
-  if (window.__matrix_errors_initialized__) return;
-  window.__matrix_errors_initialized__ = true;
+  // Return immediately when the script is already initialized
+  if (window.__error_capture_errors_initialized__) return;
+  window.__error_capture_errors_initialized__ = true;
 
-  // 初始化错误存储数组
-  if (!window.__matrix_errors__) {
-    window.__matrix_errors__ = [];
+  // Initialize the error storage array
+  if (!window.__error_capture_errors__) {
+    window.__error_capture_errors__ = [];
   }
 
-  // 初始化成功API响应存储数组
-  if (!window.__matrix_api_success__) {
-    window.__matrix_api_success__ = [];
+  // Initialize the successful API response storage array
+  if (!window.__error_capture_api_success__) {
+    window.__error_capture_api_success__ = [];
   }
 
-  // 数据截断配置
+  // Data truncation configuration
   const TRUNCATE_CONFIG = {
     maxStringLength: 1000,
     maxArrayLength: 50,
@@ -22,7 +22,7 @@
     maxStackLines: 20,
   };
 
-  // 数据截断工具函数
+  // Helper function that truncates data
   function truncateData(data, depth = 0) {
     if (depth > 3) return '[Max Depth Exceeded]';
 
@@ -63,7 +63,7 @@
     return data;
   }
 
-  // 处理错误堆栈
+  // Truncate an error stack
   function truncateStack(stack) {
     if (!stack) return null;
     const lines = stack.split('\n');
@@ -76,31 +76,31 @@
     return stack;
   }
 
-  // 安全地记录错误
+  // Safely record an error
   function safeLogError(error) {
-    if (!window.__matrix_errors__) {
-      window.__matrix_errors__ = [];
+    if (!window.__error_capture_errors__) {
+      window.__error_capture_errors__ = [];
     }
-    // 限制数组大小
-    if (window.__matrix_errors__.length >= 1000) {
-      window.__matrix_errors__.shift(); // 移除最旧的错误
+    // Cap the array size
+    if (window.__error_capture_errors__.length >= 1000) {
+      window.__error_capture_errors__.shift(); // Drop the oldest error
     }
-    window.__matrix_errors__.push(truncateData(error));
+    window.__error_capture_errors__.push(truncateData(error));
   }
 
-  // 安全地记录成功的API响应
+  // Safely record a successful API response
   function safeLogApiSuccess(apiResponse) {
-    if (!window.__matrix_api_success__) {
-      window.__matrix_api_success__ = [];
+    if (!window.__error_capture_api_success__) {
+      window.__error_capture_api_success__ = [];
     }
-    // 限制数组大小
-    if (window.__matrix_api_success__.length >= 500) {
-      window.__matrix_api_success__.shift(); // 移除最旧的记录
+    // Cap the array size
+    if (window.__error_capture_api_success__.length >= 500) {
+      window.__error_capture_api_success__.shift(); // Drop the oldest entry
     }
-    window.__matrix_api_success__.push(truncateData(apiResponse));
+    window.__error_capture_api_success__.push(truncateData(apiResponse));
   }
 
-  // 保存原始console方法（如果尚未保存）
+  // Preserve the original console methods (if not already saved)
   if (!window.__original_console_error__) {
     window.__original_console_error__ = console.error;
   }
@@ -109,19 +109,19 @@
     window.__original_console_log__ = console.log;
   }
 
-  // 监听来自injector.js的消息
+  // Listen for messages coming from injector.js
   window.addEventListener('message', function (event) {
-    // 确保消息来源安全且类型正确
+    // Make sure the message source is trusted and the type is expected
     if (event.source === window && event.data) {
-      if (event.data.type === 'MATRIX_ERROR_LOG') {
+      if (event.data.type === 'ERROR_CAPTURE_ERROR_LOG') {
         safeLogError(event.data.data);
-      } else if (event.data.type === 'MATRIX_API_SUCCESS_LOG') {
+      } else if (event.data.type === 'ERROR_CAPTURE_API_SUCCESS_LOG') {
         safeLogApiSuccess(event.data.data);
       }
     }
   });
 
-  // 覆盖console.error
+  // Override console.error
   console.error = function (...args) {
     safeLogError({
       type: 'console.error',
@@ -132,7 +132,7 @@
     window.__original_console_error__.apply(console, args);
   };
 
-  // 覆盖console.log
+  // Override console.log
   console.log = function (...args) {
     safeLogError({
       type: 'console.log',
@@ -142,7 +142,7 @@
     window.__original_console_log__.apply(console, args);
   };
 
-  // 捕获图片加载失败事件
+  // Capture image loading failures
   document.addEventListener('error', function (event) {
     if (event.target.tagName === 'IMG') {
       safeLogError({
@@ -160,7 +160,7 @@
     }
   }, true);
 
-  // 捕获未处理的错误
+  // Capture unhandled errors
   window.addEventListener('error', function (event) {
     safeLogError({
       type: 'uncaught.error',
@@ -174,7 +174,7 @@
     return false;
   }, true);
 
-  // 捕获未处理的Promise拒绝
+  // Capture unhandled promise rejections
   window.addEventListener('unhandledrejection', function (event) {
     let message = 'Promise rejection: ';
     if (typeof event.reason === 'object') {

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Matrix Error Logger",
+  "name": "Error Capture Logger",
   "version": "1.0",
-  "description": "A simple error logging extension that stores errors in window.__matrix_errors__.",
+  "description": "A simple error logging extension that stores errors in window.__error_capture_errors__.",
   "permissions": [
     "scripting",
     "webNavigation",
