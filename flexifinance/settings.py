@@ -12,7 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 import os
 from pathlib import Path
-from decouple import Csv, Config, RepositoryEnv 
+from decouple import Csv, Config, RepositoryEmpty, RepositoryEnv
 import dj_database_url
 from datetime import timedelta # Needed for SIMPLE_JWT
 
@@ -23,9 +23,27 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # 1. Define the path to the .env file (one level up from settings.py)
 ENV_PATH = BASE_DIR / '.env'
 
-# 2. Initialize Config using RepositoryEnv, pointing it to the .env file
-config = Config(RepositoryEnv(str(ENV_PATH)))
+# 2. Initialize Config.
+#
+# Values are read from the real process environment FIRST and from the .env
+# file SECOND. That order matters in the cloud: Railway, Render, Fly.io and
+# Heroku inject environment variables directly and never ship a .env file,
+# because it is excluded from version control.
+#
+# The .env file is therefore optional. When it is absent the settings fall back
+# to the environment alone instead of raising FileNotFoundError, so the same
+# settings module runs locally and in the cloud without any edit.
+#
+# To force one source over the other, uncomment the matching line below.
 # --- END CONFIGURATION BLOCK ---
+if ENV_PATH.exists():
+    config = Config(RepositoryEnv(str(ENV_PATH)))
+else:
+    config = Config(RepositoryEmpty())
+
+# Force a specific source (optional):
+# config = Config(RepositoryEnv(str(ENV_PATH)))   # always read the .env file
+# config = Config(RepositoryEmpty())               # always read the environment
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = config('SECRET_KEY', default='django-insecure-flexifinance-key-change-in-production')
@@ -33,7 +51,28 @@ SECRET_KEY = config('SECRET_KEY', default='django-insecure-flexifinance-key-chan
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = config('DEBUG', default=True, cast=bool)
 
-ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='localhost,127.0.0.1', cast=lambda v: [s.strip() for s in v.split(',')])
+# Cloud mode turns on automatically whenever DEBUG is off, which is the case for
+# any real deployment. It selects the Redis cache, the object storage backend
+# and the platform aware cookie settings. With DEBUG on, the local
+# configuration stays in charge, so a development checkout behaves exactly as
+# before. Set DEBUG=False to exercise the cloud configuration on a local
+# machine.
+CLOUD_MODE = not DEBUG
+
+# Host allowlist. The default covers local development plus the public
+# domains of the supported platforms, so a first deploy works without extra
+# configuration. Set ALLOWED_HOSTS in the environment for a custom domain.
+ALLOWED_HOSTS = config(
+    'ALLOWED_HOSTS',
+    default='localhost,127.0.0.1,.onrender.com,.up.railway.app,.fly.dev,.herokuapp.com',
+    cast=lambda v: [s.strip() for s in v.split(',') if s.strip()],
+)
+
+# Railway, Render and Fly.io terminate TLS at the edge and forward the original
+# scheme in X-Forwarded-Proto. Without this header Django treats every request
+# as plain HTTP and the secure cookie flags below stop behaving correctly.
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Application definition
 DJANGO_APPS = [
@@ -111,22 +150,59 @@ ASGI_APPLICATION = 'flexifinance.asgi.application'
 
 # Database configuration
 # =============================================================================
-# POSTGRESQL CONFIGURATION (Production-ready - Uncomment for production)
+# DATABASE_URL (Railway, Render, Fly.io, Heroku, PythonAnywhere)
+# -----------------------------------------------------------------------------
+# Every supported platform injects a single DATABASE_URL variable, so it is
+# read first and the platform database is picked up automatically.
+#
+# When DATABASE_URL is not set the local DB_* variables are used instead, which
+# keeps a local PostgreSQL server working with no changes at all.
+#
+# The 'sslmode': 'require' option from the original configuration is
+# deliberately left out of the active block: platform databases usually live
+# inside a private network and reject a forced SSL handshake, while a local
+# server accepts the default 'prefer' mode. A platform that requires SSL
+# already ships it inside the DATABASE_URL query string.
 # =============================================================================
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': config('DB_NAME', default='flexifinance'),
-        'USER': config('DB_USER', default='flexifinance_user'),
-        'PASSWORD': config('DB_PASSWORD', default='flexifinance_password'),
-        'HOST': config('DB_HOST', default='localhost'),
-        'PORT': config('DB_PORT', default='5432'),
-        'OPTIONS': {
-            'sslmode': 'require',
-        },
-        'CONN_MAX_AGE': 600,
+DATABASE_URL = config('DATABASE_URL', default='')
+
+if DATABASE_URL:
+    DATABASES = {
+        'default': dj_database_url.parse(DATABASE_URL, conn_max_age=600),
     }
-}
+else:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.postgresql',
+            'NAME': config('DB_NAME', default='flexifinance'),
+            'USER': config('DB_USER', default='flexifinance_user'),
+            'PASSWORD': config('DB_PASSWORD', default='flexifinance_password'),
+            'HOST': config('DB_HOST', default='localhost'),
+            'PORT': config('DB_PORT', default='5432'),
+            'CONN_MAX_AGE': 600,
+        }
+    }
+
+# =============================================================================
+# LOCAL POSTGRESQL (explicit local override)
+# -----------------------------------------------------------------------------
+# Uncomment the block below to force a local PostgreSQL server even when
+# DATABASE_URL is present in the environment.
+# =============================================================================
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.postgresql',
+#         'NAME': config('DB_NAME', default='flexifinance'),
+#         'USER': config('DB_USER', default='flexifinance_user'),
+#         'PASSWORD': config('DB_PASSWORD', default='flexifinance_password'),
+#         'HOST': config('DB_HOST', default='localhost'),
+#         'PORT': config('DB_PORT', default='5432'),
+#         'OPTIONS': {
+#             'sslmode': 'require',
+#         },
+#         'CONN_MAX_AGE': 600,
+#     }
+# }
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
@@ -229,7 +305,8 @@ STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
 
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+# The static file backend is configured through STORAGES below, so the static
+# and media backends stay in one place.
 
 # Media files
 MEDIA_URL = '/media/'
@@ -287,21 +364,54 @@ EMAIL_TIMEOUT = 30
 
 # Caching Configuration
 # =============================================================================
-# LOCAL MEMORY CACHE (Development)
+# CACHE BACKEND SELECTION
+# -----------------------------------------------------------------------------
+# Redis is used automatically as soon as REDIS_URL is present. Railway, Render
+# and Fly.io all provide a Redis add-on and set that variable for you.
+#
+# The session backend follows the cache. With Redis, sessions are held in
+# Redis and shared by every instance. Without Redis the session backend falls
+# back to the database, which keeps users signed in across restarts and across
+# instances. The local memory cache alone would silently drop every session
+# whenever the process restarted, which breaks a multi-instance deployment.
 # =============================================================================
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        'LOCATION': 'flexifinance-cache',
-        'KEY_PREFIX': 'flexifinance',
-        'OPTIONS': {
-            'MAX_ENTRIES': 1000
+REDIS_URL = config('REDIS_URL', default='')
+
+if CLOUD_MODE and REDIS_URL:
+    CACHES = {
+        'default': {
+            'BACKEND': 'django_redis.cache.RedisCache',
+            'LOCATION': REDIS_URL,
+            'OPTIONS': {
+                'CLIENT_CLASS': 'django_redis.client.DefaultClient',
+                'CONNECTION_POOL_KWARGS': {
+                    'max_connections': 50,
+                    'retry_on_timeout': True,
+                }
+            }
         }
     }
-}
+    SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
+    SESSION_CACHE_ALIAS = 'default'
+else:
+    # Local memory cache (Development)
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            'LOCATION': 'flexifinance-cache',
+            'KEY_PREFIX': 'flexifinance',
+            'OPTIONS': {
+                'MAX_ENTRIES': 1000
+            }
+        }
+    }
+    SESSION_ENGINE = 'django.contrib.sessions.backends.db'
 
 # =============================================================================
-# REDIS CACHE (Production)
+# REDIS CACHE (explicit override)
+# -----------------------------------------------------------------------------
+# Uncomment and point REDIS_URL at a server to force Redis even when the
+# environment variable is missing.
 # =============================================================================
 # CACHES = {
 #     'default': {
@@ -316,10 +426,10 @@ CACHES = {
 #         }
 #     }
 # }
+# SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
+# SESSION_CACHE_ALIAS = 'default'
 
 # Session Configuration
-SESSION_ENGINE = 'django.contrib.sessions.backends.cache'
-SESSION_CACHE_ALIAS = 'default'
 SESSION_COOKIE_AGE = 86400  # 24 hours
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SECURE = not DEBUG
@@ -339,21 +449,62 @@ SESSION_COOKIE_SECURE = not DEBUG
 
 # File Storage Configuration
 # =============================================================================
-# LOCAL FILE STORAGE (Development)
+# MEDIA STORAGE SELECTION
+# -----------------------------------------------------------------------------
+# KYC identity documents are written here. Cloud platforms wipe local disk on
+# every redeploy, so object storage switches on when CLOUD_MODE is active and a
+# bucket name is present in the environment. Local development keeps writing to
+# MEDIA_ROOT exactly as before, even though the .env file carries bucket
+# credentials.
+#
+# AWS S3, Cloudflare R2, MinIO and Supabase all work through these variables.
+# For the non-AWS providers set AWS_S3_ENDPOINT_URL and
+# AWS_S3_REGION_NAME=auto. Documents stay private: URLs are signed on request
+# and expire, which is what an identity document needs.
 # =============================================================================
-# Default settings use local storage in MEDIA_ROOT
+AWS_STORAGE_BUCKET_NAME = config('AWS_STORAGE_BUCKET_NAME', default='')
+AWS_ACCESS_KEY_ID = config('AWS_ACCESS_KEY_ID', default='')
+AWS_SECRET_ACCESS_KEY = config('AWS_SECRET_ACCESS_KEY', default='')
+AWS_S3_REGION_NAME = config('AWS_S3_REGION_NAME', default='us-east-1')
+AWS_S3_ENDPOINT_URL = config('AWS_S3_ENDPOINT_URL', default='')
+AWS_QUERYSTRING_AUTH = config('AWS_QUERYSTRING_AUTH', default='True', cast=bool)
+AWS_DEFAULT_ACL = config('AWS_DEFAULT_ACL', default='private')
+AWS_S3_OBJECT_PARAMETERS = {'CacheControl': 'max-age=86400'}
+
+_STATICFILES_BACKEND = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+if CLOUD_MODE and AWS_STORAGE_BUCKET_NAME:
+    STORAGES = {
+        'default': {
+            'BACKEND': 'storages.backends.s3boto3.S3Boto3Storage',
+        },
+        'staticfiles': {
+            'BACKEND': _STATICFILES_BACKEND,
+        },
+    }
+else:
+    STORAGES = {
+        'default': {
+            'BACKEND': 'django.core.files.storage.FileSystemStorage',
+        },
+        'staticfiles': {
+            'BACKEND': _STATICFILES_BACKEND,
+        },
+    }
 
 # =============================================================================
-# AWS S3 STORAGE (Production)
+# LOCAL FILE STORAGE (explicit local override)
+# -----------------------------------------------------------------------------
+# Uncomment to force local disk in MEDIA_ROOT even when a bucket name is set.
 # =============================================================================
-# if not DEBUG:
-#     DEFAULT_FILE_STORAGE = 'storages.backends.s3boto3.S3Boto3Storage'
-#     AWS_ACCESS_KEY_ID = config('AWS_ACCESS_KEY_ID', default='')
-#     AWS_SECRET_ACCESS_KEY = config('AWS_SECRET_ACCESS_KEY', default='')
-#     AWS_STORAGE_BUCKET_NAME = config('AWS_STORAGE_BUCKET_NAME', default='flexifinance-bucket')
-#     AWS_S3_REGION_NAME = config('AWS_S3_REGION_NAME', default='us-east-1')
-#     AWS_DEFAULT_ACL = 'private'
-#     AWS_S3_OBJECT_PARAMETERS = {'CacheControl': 'max-age=86400'}
+# STORAGES = {
+#     'default': {
+#         'BACKEND': 'django.core.files.storage.FileSystemStorage',
+#     },
+#     'staticfiles': {
+#         'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage',
+#     },
+# }
 
 # M-Pesa Configuration
 MPESA_CONFIG = {
