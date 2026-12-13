@@ -924,3 +924,6 @@
 
 # Local user provided input files
 /user_input_files/
+
+# Static site build output (public preview deployment)
+/deploy/
