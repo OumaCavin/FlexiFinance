@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+__pycache__
+*.pyc
+*.pyo
+media
+staticfiles
+logs
+docs
+deploy
+user_input_files
+.mavis
+.browser

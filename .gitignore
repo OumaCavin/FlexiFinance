@@ -927,3 +927,8 @@
 
 # Static site build output (public preview deployment)
 /deploy/
+
+# The root Dockerfile and .dockerignore are tracked so the project can be built
+# for Fly.io, DigitalOcean, AWS, Azure or any other Docker host.
+!Dockerfile
+!.dockerignore

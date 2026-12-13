@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: flexifinance
+    runtime: python
+    plan: free
+    buildCommand: "bash build.sh"
+    startCommand: "gunicorn flexifinance.wsgi --log-file - --access-logfile - --workers 2 --timeout 120"
+    healthCheckPath: "/"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.5"
+      - key: DJANGO_SETTINGS_MODULE
+        value: "flexifinance.settings"
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true
+    envVarsFrom:
+      - type: secretGroup
+        name: flexifinance-secrets
+        optional: true
+
+databases:
+  - name: flexifinance-db
+    databaseName: flexifinance
+    user: flexifinance
+    plan: free

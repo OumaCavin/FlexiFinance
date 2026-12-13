@@ -173,6 +173,8 @@ Create `railway.json` for deployment:
 
 This project includes comprehensive documentation:
 
+- **[Deployment Guide](docs/DEPLOYMENT.md)** - Railway, Render, Fly.io, Heroku, PythonAnywhere, cloud and VPS options with free tiers, environment variables and how to switch back to a local run
+
 - **[Project Summary](docs/PROJECT_SUMMARY.md)** - Project overview, goals, and timeline
 - **[Architecture Overview](docs/ARCHITECTURE_DOCUMENTATION_SUMMARY.md)** - System architecture and design patterns
 - **[Use Case Diagram](docs/use_case_diagram.md)** - User stories and system interactions
