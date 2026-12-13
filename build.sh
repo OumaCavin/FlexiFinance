@@ -8,7 +8,10 @@
 set -euo pipefail
 
 echo "==> Installing Python dependencies"
-pip install --upgrade pip
+# Upgrading pip is a convenience, never a build breaker: some platform
+# images ship a pip that cannot reach the index, and that must not fail the
+# deployment.
+pip install --upgrade pip || echo "    (could not upgrade pip, continuing)"
 pip install -r requirements.txt
 
 echo "==> Collecting static files"
