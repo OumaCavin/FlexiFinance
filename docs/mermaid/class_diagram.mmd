@@ -178,18 +178,18 @@ classDiagram
     }
     
     %% Relationships
-    User ||--|| UserProfile : has
-    User ||--|| KYCStatus : has
-    User ||--o{ Loan : applies for
-    User ||--o{ Payment : makes
-    User ||--o{ Notification : receives
-    User ||--o{ Document : uploads
-    User ||--|| AdminUser : becomes
-    Loan ||--o{ RepaymentSchedule : has
-    Loan ||--o{ Payment : has
-    Loan }o--|| LoanProduct : uses
-    Loan ||--|| MpesaTransaction : triggers
-    Notification }o--|| EmailTemplate : uses
-    Document }o--|| AdminUser : verified by
-    KYCStatus }o--|| AdminUser : reviewed by
-    SystemConfig ||--o{ AdminUser : configures
+    User "1" -- "1" UserProfile : has
+    User "1" -- "1" KYCStatus : has
+    User "1" -- "0..*" Loan : applies for
+    User "1" -- "0..*" Payment : makes
+    User "1" -- "0..*" Notification : receives
+    User "1" -- "0..*" Document : uploads
+    User "1" -- "1" AdminUser : becomes
+    Loan "1" -- "0..*" RepaymentSchedule : has
+    Loan "1" -- "0..*" Payment : has
+    Loan "0..*" -- "1" LoanProduct : uses
+    Loan "1" -- "1" MpesaTransaction : triggers
+    Notification "0..*" -- "1" EmailTemplate : uses
+    Document "0..*" -- "1" AdminUser : verified by
+    KYCStatus "0..*" -- "1" AdminUser : reviewed by
+    SystemConfig "1" -- "0..*" AdminUser : configures

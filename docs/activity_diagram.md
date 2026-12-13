@@ -8,7 +8,66 @@
 
 This document presents the activity diagram for FlexiFinance, illustrating the complete workflow from user registration through loan repayment, showing all decision points, parallel activities, and exception handling.
 
-![Activity Diagram](activity_diagram.png)
+```mermaid
+flowchart TD
+    START([Start: User Onboarding]) --> REG[Register account with personal details]
+    REG --> EMAIL[Verify email address]
+    EMAIL --> ACTIVATE[Activate user account]
+    ACTIVATE --> EOK{Email verified?}
+    EOK -- No --> REG
+    EOK -- Yes --> KYCF[Complete KYC form with personal information]
+    KYCF --> KYCD[Upload identity documents]
+    KYCD --> KYCS[Submit for admin review]
+    KYCS --> REV{Admin review}
+    REV -- Reject --> KYCD
+    REV -- Approve --> KYCAPP[KYC status updated to approved]
+
+    KYCAPP --> APPLY[Submit loan application with requested amount]
+    APPLY --> PURPOSE[Provide loan purpose and details]
+    PURPOSE --> SUPDOC[Upload supporting documents]
+    SUPDOC --> EVAL[Evaluate application]
+    EVAL --> DEC{Application approved?}
+    DEC -- No --> NOTIFY[Notify applicant and record the decision]
+    NOTIFY --> APPLY
+    DEC -- Yes --> APPROVED[Update loan status to approved]
+
+    APPROVED --> STK[Initiate M-Pesa STK push]
+    STK --> WAIT[Wait for user confirmation]
+    WAIT --> CONF{Payment confirmed?}
+    CONF -- No --> RETRY[Retry payment process]
+    RETRY --> STK
+    CONF -- Yes --> DISBURSE[Record transaction and disburse the loan]
+    DISBURSE --> BAL[Update loan balance and status]
+    BAL --> MAIL[Send confirmation email to borrower]
+    MAIL --> PORTAL[Provide access to the repayment portal]
+    PORTAL --> FIRSTREM[Schedule the first payment reminder]
+
+    FIRSTREM --> MONITOR[Check payment due dates daily]
+    MONITOR --> DUE{On due date?}
+    DUE -- No --> REM[Send payment reminder]
+    REM --> MONITOR
+    DUE -- Yes --> INITREP[Process payment when initiated]
+    INITREP --> OUTSTAND[Calculate the outstanding amount]
+    OUTSTAND --> REPSTK[Initiate M-Pesa STK push]
+    REPSTK --> PSTAT{Payment status}
+    PSTAT -- Failed --> INITREP
+    PSTAT -- Partial --> INITREP
+    PSTAT -- Success --> UPDPAY[Update payment records]
+    UPDPAY --> BALCHK{Balance still outstanding?}
+    BALCHK -- Yes --> MONITOR
+    BALCHK -- No --> COMPLETE[Mark the loan as complete]
+    COMPLETE --> FINAL[Generate the final statement]
+    FINAL --> OFFER[Offer loan products for future borrowing]
+    COMPLETE --> END([End: Loan Repaid])
+
+    subgraph PAR[Parallel Activities]
+        AUDIT[Audit and logging of every step]
+        NOTIFSYS[Notification system tasks]
+    end
+    KYCAPP -.-> AUDIT
+    DISBURSE -.-> NOTIFSYS
+    UPDPAY -.-> NOTIFSYS
+```
 
 ## Activity Flow Analysis
 
