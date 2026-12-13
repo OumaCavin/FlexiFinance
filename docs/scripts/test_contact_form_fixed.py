@@ -5,7 +5,7 @@ Fixed Contact Form Test with CSRF Support
 Updated test script with proper CSRF token handling.
 
 Usage:
-    python test_contact_form_fixed.py
+    python docs/scripts/test_contact_form_fixed.py
 """
 
 import os

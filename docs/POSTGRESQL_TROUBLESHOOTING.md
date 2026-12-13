@@ -93,7 +93,7 @@ sudo -u postgres psql -c "\l" | grep flexifinance
 sudo -u postgres psql -c "\du" | grep flexifinance_user
 
 # Test from Django
-cd django-microfinance-mpsa
+cd FlexiFinance
 python manage.py dbshell
 ```
 

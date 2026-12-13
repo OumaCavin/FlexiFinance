@@ -8,7 +8,7 @@ echo "============================================="
 
 # Check if we're in the right directory
 if [ ! -f "manage.py" ]; then
-    echo "❌ Error: manage.py not found. Please run this script from the django-microfinance-mpsa directory."
+    echo "❌ Error: manage.py not found. Please run this script from the project root directory."
     exit 1
 fi
 
@@ -201,8 +201,8 @@ echo "🌐 Access your application at: http://localhost:8000"
 echo "🔧 Admin panel at: http://localhost:8000/admin"
 echo ""
 echo "📖 For detailed instructions, see:"
-echo "   - DEVELOPMENT_SETUP.md (comprehensive guide)"
-echo "   - WSL_POSTGRESQL_SETUP.md (WSL-specific instructions)"
-echo "   - QUICK_START.md (quick reference)"
+echo "   - docs/DEVELOPMENT_SETUP.md (comprehensive guide)"
+echo "   - docs/WSL_POSTGRESQL_SETUP.md (WSL-specific instructions)"
+echo "   - docs/QUICK_START.md (quick reference)"
 echo ""
 echo "Happy coding! 🚀"

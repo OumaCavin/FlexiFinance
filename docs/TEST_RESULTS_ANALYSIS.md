@@ -155,4 +155,4 @@ Django's CSRF protection means your form is **secure against attacks**.
 
 *Report Generated: 2025-12-12*  
 *Author: OumaCavin*  
-*Test Scripts: contact_form_diagnostic.py, test_contact_form.py*
+*Test Scripts: docs/scripts/contact_form_diagnostic.py, docs/scripts/test_contact_form.py*

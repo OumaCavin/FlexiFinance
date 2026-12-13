@@ -173,8 +173,8 @@ Create `railway.json` for deployment:
 
 This project includes comprehensive documentation:
 
-- **[Project Plan](docs/PROJECT_PLAN.md)** - Project overview, goals, and timeline
-- **[Architecture Overview](docs/architecture_overview.md)** - System architecture and design patterns
+- **[Project Summary](docs/PROJECT_SUMMARY.md)** - Project overview, goals, and timeline
+- **[Architecture Overview](docs/ARCHITECTURE_DOCUMENTATION_SUMMARY.md)** - System architecture and design patterns
 - **[Use Case Diagram](docs/use_case_diagram.md)** - User stories and system interactions
 - **[Sequence Diagram](docs/sequence_diagram.md)** - Detailed process flows
 - **[Activity Diagram](docs/activity_diagram.md)** - Workflow processes
@@ -199,7 +199,7 @@ This project includes comprehensive documentation:
 
 #### For Administrators
 - **[Admin Guide](docs/PYCHARM_SETUP.md)** - System administration
-- **[Security Guide](docs/architecture_overview.md)** - Security implementation
+- **[Security Guide](docs/ARCHITECTURE_DOCUMENTATION_SUMMARY.md)** - Security implementation
 
 ## 💻 Technology Stack
 
@@ -417,31 +417,28 @@ FlexiFinance/
 │       ├── hero-*.svg            # Hero section illustrations
 │       └── og-*.jpg              # Open Graph images
 ├── docs/                          # Comprehensive documentation
-│   ├── PROJECT_PLAN.md           # Project planning and scope
-│   ├── architecture_overview.md  # System architecture
-│   ├── use_case_diagram.md       # User interaction flows
-│   ├── sequence_diagram.md       # System workflows
-│   ├── activity_diagram.md       # Business processes
-│   ├── class_diagram.md          # Data models
-│   ├── component_diagram.md      # System components
-│   ├── deployment_architecture.md # Production deployment
-│   ├── multi_agent_system.md     # AI automation
-│   ├── onboarding_guide.md       # User training
-│   ├── api_reference.md          # API documentation
-│   └── PYCHARM_SETUP.md          # IDE configuration
+│   ├── scripts/                   # Setup, diagnostic and test helper scripts
+│   ├── mermaid/                   # Mermaid sources for the architecture diagrams
+│   ├── api_reference.md           # API documentation
+│   ├── onboarding_guide.md        # User training
+│   ├── PYCHARM_SETUP.md           # IDE configuration
+│   ├── QUICK_START.md             # Quick reference commands
+│   ├── STEP_BY_STEP_SETUP.md      # Step-by-step installation
+│   ├── LOCAL_SETUP_GUIDE.md       # Local environment setup
+│   ├── DEVELOPMENT_SETUP.md       # Development environment setup
+│   ├── POSTGRESQL_SETUP_GUIDE.md  # PostgreSQL setup instructions
+│   ├── WSL_POSTGRESQL_SETUP.md    # WSL-specific PostgreSQL guide
+│   └── ...                        # Remaining setup guides, reports and diagrams
 ├── flexifinance/                  # Django project configuration
 │   ├── settings.py               # Main settings with all integrations
 │   ├── urls.py                   # URL routing configuration
 │   ├── wsgi.py                   # WSGI deployment config
 │   ├── asgi.py                   # ASGI configuration
 │   └── context_processors.py     # Template context processors
-├── logs/                          # Application logs
 ├── requirements.txt               # Python dependencies
+├── pyproject.toml                 # Packaging and tooling configuration
 ├── .env.example                  # Environment variables template
 ├── .gitignore                    # Git ignore patterns
-├── railway.json                  # Railway deployment config
-├── dockerfile                    # Docker containerization
-├── docker-compose.yml            # Docker Compose setup
 ├── README.md                     # Project documentation
 └── manage.py                     # Django management script
 ```

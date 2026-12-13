@@ -98,13 +98,13 @@ class Contact(models.Model):
 
 | File | Purpose |
 |------|---------|
-| `POSTGRESQL_SETUP_GUIDE.md` | Comprehensive PostgreSQL setup instructions |
-| `POSTGRESQL_MIGRATION_SUMMARY.md` | This summary document |
+| `docs/POSTGRESQL_SETUP_GUIDE.md` | Comprehensive PostgreSQL setup instructions |
+| `docs/POSTGRESQL_MIGRATION_SUMMARY.md` | This summary document |
 
 ## Next Steps for User
 
 ### 1. Set Up PostgreSQL Locally
-Follow the detailed guide in `POSTGRESQL_SETUP_GUIDE.md`:
+Follow the detailed guide in `docs/POSTGRESQL_SETUP_GUIDE.md`:
 
 ```bash
 # Install PostgreSQL (if not already installed)
@@ -211,4 +211,4 @@ The FlexiFinance project has been successfully prepared for PostgreSQL migration
 4. **Migration Ready**: New Contact model migration created
 5. **Documentation**: Comprehensive setup guide provided
 
-The project is now ready for local PostgreSQL setup and testing. Follow the `POSTGRESQL_SETUP_GUIDE.md` to complete the migration process.
+The project is now ready for local PostgreSQL setup and testing. Follow the `docs/POSTGRESQL_SETUP_GUIDE.md` to complete the migration process.

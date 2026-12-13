@@ -2,7 +2,7 @@
 
 ## Overview
 
-The updated `populate_admin_interfaces.sh` script now provides a complete admin setup for FlexiFinance, creating all necessary initial data across multiple Django apps.
+The updated `docs/scripts/populate_admin_interfaces.sh` script now provides a complete admin setup for FlexiFinance, creating all necessary initial data across multiple Django apps.
 
 ## What's New
 
@@ -54,7 +54,7 @@ The updated `populate_admin_interfaces.sh` script now provides a complete admin 
 
 ```bash
 # Run the comprehensive script
-bash ./populate_admin_interfaces.sh
+bash ./docs/scripts/populate_admin_interfaces.sh
 ```
 
 **Steps Executed**:
@@ -115,7 +115,7 @@ After running the script, access these admin sections:
 ## Deployment Checklist
 
 - [ ] Run `python manage.py migrate` to create database tables
-- [ ] Execute `bash ./populate_admin_interfaces.sh` to create initial data
+- [ ] Execute `bash ./docs/scripts/populate_admin_interfaces.sh` to create initial data
 - [ ] Verify all admin sections are populated correctly
 - [ ] Test notification template functionality
 - [ ] Review and customize templates as needed

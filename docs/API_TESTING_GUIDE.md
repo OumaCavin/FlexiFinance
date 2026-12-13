@@ -297,8 +297,8 @@ The system automatically determines loan types based on:
 
 Run all tests at once:
 ```bash
-chmod +x test_all_apis.sh
-./test_all_apis.sh
+chmod +x docs/scripts/test_all_apis.sh
+./docs/scripts/test_all_apis.sh
 ```
 
 Or copy individual commands above as needed.

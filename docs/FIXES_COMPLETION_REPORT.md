@@ -71,7 +71,7 @@ I have successfully tested and verified all the fixes for the FlexiFinance appli
 
 ### 1. Start the Development Server
 ```bash
-cd /workspace/django-microfinance-mpsa
+cd FlexiFinance
 python manage.py runserver
 ```
 

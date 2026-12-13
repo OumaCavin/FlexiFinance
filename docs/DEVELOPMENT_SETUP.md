@@ -7,7 +7,7 @@
 git pull origin main
 
 # Navigate to project directory
-cd django-microfinance-mpsa
+cd FlexiFinance
 ```
 
 ## 2. Environment Setup
@@ -31,7 +31,7 @@ ALLOWED_HOSTS=localhost,127.0.0.1,0.0.0.0
 # Database Configuration (PostgreSQL)
 DATABASE_URL=postgresql://flexifinance_user:flexifinance_password@localhost:5432/flexifinance
 
-# For WSL users: See WSL_POSTGRESQL_SETUP.md for detailed PostgreSQL installation and database creation instructions
+# For WSL users: See docs/WSL_POSTGRESQL_SETUP.md for detailed PostgreSQL installation and database creation instructions
 
 # Supabase Configuration
 SUPABASE_URL=https://your-project.supabase.co
@@ -71,7 +71,7 @@ uv pip install -r requirements.txt
 ## 4. Database Setup
 
 ### For WSL Users:
-**Follow the detailed guide in `WSL_POSTGRESQL_SETUP.md`** for:
+**Follow the detailed guide in `docs/WSL_POSTGRESQL_SETUP.md`** for:
 - Installing PostgreSQL on WSL
 - Creating the `flexifinance_user` and `flexifinance` database
 - Setting up proper permissions

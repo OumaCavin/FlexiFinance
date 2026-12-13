@@ -7,6 +7,8 @@ This script analyzes the profile forms and identifies potential issues.
 import os
 import sys
 
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 def analyze_profile_forms():
     """Analyze profile forms and identify issues"""
     
@@ -14,7 +16,7 @@ def analyze_profile_forms():
     print("=" * 60)
     
     # Read the forms file
-    forms_path = '/workspace/django-microfinance-mpsa/apps/users/forms.py'
+    forms_path = os.path.join(PROJECT_ROOT, 'apps', 'users', 'forms.py')
     
     try:
         with open(forms_path, 'r') as f:
@@ -100,7 +102,7 @@ def analyze_profile_forms():
         print(f"❌ Error reading forms file: {e}")
     
     # Read the views file
-    views_path = '/workspace/django-microfinance-mpsa/apps/users/views.py'
+    views_path = os.path.join(PROJECT_ROOT, 'apps', 'users', 'views.py')
     
     try:
         with open(views_path, 'r') as f:
@@ -158,7 +160,7 @@ def analyze_profile_forms():
         print(f"❌ Error reading views file: {e}")
     
     # Check template
-    template_path = '/workspace/django-microfinance-mpsa/templates/users/profile.html'
+    template_path = os.path.join(PROJECT_ROOT, 'templates', 'users', 'profile.html')
     
     try:
         with open(template_path, 'r') as f:

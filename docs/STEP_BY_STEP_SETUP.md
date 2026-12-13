@@ -8,7 +8,7 @@ Execute these commands in your WSL terminal after `git pull origin main`:
 git pull origin main
 
 # Navigate to project directory
-cd django-microfinance-mpsa
+cd FlexiFinance
 ```
 
 ## 2. PostgreSQL Setup (Choose One Method)
@@ -16,10 +16,10 @@ cd django-microfinance-mpsa
 ### Method A: Automated Setup (Recommended)
 ```bash
 # Make script executable
-chmod +x setup_postgres_only.sh
+chmod +x docs/scripts/setup_postgres_only.sh
 
 # Run PostgreSQL setup
-./setup_postgres_only.sh
+./docs/scripts/setup_postgres_only.sh
 ```
 
 ### Method B: Manual Setup
@@ -211,12 +211,12 @@ ngrok logs
 
 All setup guides have been created and pushed to GitHub:
 
-- `DEVELOPMENT_SETUP.md` - Comprehensive setup guide
-- `WSL_POSTGRESQL_SETUP.md` - WSL-specific PostgreSQL guide
-- `QUICK_START.md` - Quick reference commands
-- `setup_dev_environment.sh` - Full environment setup script
-- `setup_postgres_only.sh` - PostgreSQL-only setup script
-- `STEP_BY_STEP_SETUP.md` - This step-by-step guide
+- `docs/DEVELOPMENT_SETUP.md` - Comprehensive setup guide
+- `docs/WSL_POSTGRESQL_SETUP.md` - WSL-specific PostgreSQL guide
+- `docs/QUICK_START.md` - Quick reference commands
+- `docs/scripts/setup_dev_environment.sh` - Full environment setup script
+- `docs/scripts/setup_postgres_only.sh` - PostgreSQL-only setup script
+- `docs/STEP_BY_STEP_SETUP.md` - This step-by-step guide
 
 ## Next Steps
 

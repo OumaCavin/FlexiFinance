@@ -8,7 +8,8 @@ import django
 
 # Setup Django environment
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'flexifinance.settings')
-sys.path.append('/workspace/django-microfinance-mpsa')
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.append(PROJECT_ROOT)
 django.setup()
 
 from django.contrib.auth import get_user_model

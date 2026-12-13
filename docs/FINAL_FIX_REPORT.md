@@ -27,18 +27,18 @@
 ### 🛠️ **Diagnostic Tools**
 - `comprehensive_fix.py` - Complete configuration fixer
 - `enhanced_diagnostic.py` - Django-based diagnostic (needs Django environment)
-- `manual_test.py` - Simple configuration checker
+- `docs/scripts/verify_fixes.py` - Simple configuration checker
 
 ### 📚 **Documentation**
-- `COMPLETE_SOLUTION.md` - Comprehensive fix guide
-- `QUICK_CHECKLIST.md` - Step-by-step checklist
+- `docs/COMPLETE_SOLUTION.md` - Comprehensive fix guide
+- `docs/QUICK_CHECKLIST.md` - Step-by-step checklist
 
 ## 🚀 **Next Steps for You**
 
 ### **Step 1: Run Configuration Test**
 ```bash
-cd django-microfinance-mpsa
-python manual_test.py
+cd FlexiFinance
+python docs/scripts/verify_fixes.py
 ```
 This will verify that all fixes are working correctly.
 

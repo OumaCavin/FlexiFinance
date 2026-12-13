@@ -6,14 +6,15 @@ echo "=========================================="
 echo
 
 # Create directories if they don't exist
-mkdir -p /home/cavin/projects/Django_Projects/FlexiFinance/apps/loans/management/commands
-mkdir -p /home/cavin/projects/Django_Projects/FlexiFinance/apps/core/management/commands
-mkdir -p /home/cavin/projects/Django_Projects/FlexiFinance/apps/notifications/management/commands
+PROJECT_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+mkdir -p "$PROJECT_ROOT"/apps/loans/management/commands
+mkdir -p "$PROJECT_ROOT"/apps/core/management/commands
+mkdir -p "$PROJECT_ROOT"/apps/notifications/management/commands
 
 echo "🔧 Step 1: Creating Company Information Management Command..."
 
 # Create the company information command
-cat > /home/cavin/projects/Django_Projects/FlexiFinance/apps/core/management/commands/create_company_info.py << 'EOF'
+cat > "$PROJECT_ROOT"/apps/core/management/commands/create_company_info.py << 'EOF'
 from django.core.management.base import BaseCommand
 from apps.core.models import Company
 
@@ -60,7 +61,7 @@ echo
 echo "🔧 Step 2: Creating Notification Templates Management Command..."
 
 # Create the notification templates command
-cat > /home/cavin/projects/Django_Projects/FlexiFinance/apps/notifications/management/commands/create_notification_templates.py << 'EOF'
+cat > "$PROJECT_ROOT"/apps/notifications/management/commands/create_notification_templates.py << 'EOF'
 from django.core.management.base import BaseCommand
 from apps.notifications.models import NotificationTemplate
 
@@ -209,7 +210,7 @@ echo
 echo "🔧 Step 3: Creating Loan Products Management Command..."
 
 # Create the loan products command (keeping existing functionality)
-cat > /home/cavin/projects/Django_Projects/FlexiFinance/apps/loans/management/commands/create_loan_products.py << 'EOF'
+cat > "$PROJECT_ROOT"/apps/loans/management/commands/create_loan_products.py << 'EOF'
 from django.core.management.base import BaseCommand
 from apps.loans.models import LoanProduct
 
@@ -333,7 +334,7 @@ echo
 echo "🔧 Step 4: Creating Repayment Schedules Management Command..."
 
 # Create the repayment schedules command (keeping existing functionality)
-cat > /home/cavin/projects/Django_Projects/FlexiFinance/apps/loans/management/commands/generate_repayment_schedules.py << 'EOF'
+cat > "$PROJECT_ROOT"/apps/loans/management/commands/generate_repayment_schedules.py << 'EOF'
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 from datetime import timedelta
@@ -399,18 +400,18 @@ echo "✅ Repayment schedules command created"
 
 echo
 echo "🔧 Step 5: Creating __init__.py files..."
-touch /home/cavin/projects/Django_Projects/FlexiFinance/apps/core/management/__init__.py
-touch /home/cavin/projects/Django_Projects/FlexiFinance/apps/core/management/commands/__init__.py
-touch /home/cavin/projects/Django_Projects/FlexiFinance/apps/notifications/management/__init__.py
-touch /home/cavin/projects/Django_Projects/FlexiFinance/apps/notifications/management/commands/__init__.py
-touch /home/cavin/projects/Django_Projects/FlexiFinance/apps/loans/management/__init__.py
-touch /home/cavin/projects/Django_Projects/apps/loans/management/commands/__init__.py
+touch "$PROJECT_ROOT"/apps/core/management/__init__.py
+touch "$PROJECT_ROOT"/apps/core/management/commands/__init__.py
+touch "$PROJECT_ROOT"/apps/notifications/management/__init__.py
+touch "$PROJECT_ROOT"/apps/notifications/management/commands/__init__.py
+touch "$PROJECT_ROOT"/apps/loans/management/__init__.py
+touch "$PROJECT_ROOT"/apps/loans/management/commands/__init__.py
 
 echo "✅ Management command structure created"
 
 echo
 echo "🔧 Step 6: Running commands to populate admin interfaces..."
-cd /home/cavin/projects/Django_Projects/FlexiFinance
+cd "$PROJECT_ROOT"
 
 echo "🏢 Creating Company Information..."
 python manage.py create_company_info

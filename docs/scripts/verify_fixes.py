@@ -3,11 +3,15 @@
 Simple verification that profile form fixes are applied
 """
 
+import os
+
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 def verify_fixes():
     print("🔍 VERIFYING PROFILE FORM FIXES")
     print("=" * 50)
     
-    forms_path = '/workspace/django-microfinance-mpsa/apps/users/forms.py'
+    forms_path = os.path.join(PROJECT_ROOT, 'apps', 'users', 'forms.py')
     
     try:
         with open(forms_path, 'r') as f:

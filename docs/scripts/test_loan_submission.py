@@ -8,7 +8,8 @@ import sys
 import django
 
 # Add the Django project to the path
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.append(PROJECT_ROOT)
 
 # Set up Django
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'flexifinance.settings')

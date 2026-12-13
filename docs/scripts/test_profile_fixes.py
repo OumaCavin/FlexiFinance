@@ -9,7 +9,8 @@ import sys
 import django
 
 # Setup Django (minimal setup to avoid server issues)
-sys.path.append('/workspace/django-microfinance-mpsa')
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.append(PROJECT_ROOT)
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'flexifinance.settings')
 
 # Import django settings but catch any import errors
@@ -117,7 +118,7 @@ if not DJANGO_SETUP_SUCCESS:
     print("🔍 RUNNING FILE-BASED ANALYSIS")
     print("=" * 50)
     
-    forms_path = '/workspace/django-microfinance-mpsa/apps/users/forms.py'
+    forms_path = os.path.join(PROJECT_ROOT, 'apps', 'users', 'forms.py')
     
     try:
         with open(forms_path, 'r') as f:

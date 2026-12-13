@@ -3,7 +3,7 @@
 ## 1. Git Pull & Setup
 ```bash
 git pull origin main
-cd django-microfinance-mpsa
+cd FlexiFinance
 cp .env.example .env
 ```
 

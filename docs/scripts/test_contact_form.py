@@ -5,7 +5,7 @@ Quick Contact Form Test Script
 Simple script to test contact form submission locally.
 
 Usage:
-    python test_contact_form.py
+    python docs/scripts/test_contact_form.py
 
 This script will:
 1. Test the contact API endpoint
@@ -149,7 +149,7 @@ def main():
             print(f"\n💡 Next steps:")
             print(f"   1. Test from browser: http://127.0.0.1:8000/contact/")
             print(f"   2. Check admin: http://127.0.0.1:8000/admin/")
-            print(f"   3. Run full diagnostic: python contact_form_diagnostic.py")
+            print(f"   3. Run full diagnostic: python docs/scripts/contact_form_diagnostic.py")
         else:
             print(f"\n❌ Some tests failed. Check the output above for details.")
             
